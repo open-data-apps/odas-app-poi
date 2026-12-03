@@ -3,7 +3,7 @@
   "app-entwickler-name": "ondics-gmbh",
   "name-in-url": "pois",
   "name": "POIs",
-  "app-version": "1.31.8",
+  "app-version": "1.32.0",
   "app-package-version": "2",
   "odas-app-icon": "assets/odas-app-icon.svg",
   "app-icon": "assets/odas-app-icon.svg",
@@ -31,8 +31,8 @@
     "Die POI-Daten werden als CSV-Ressourcen eines CKAN-Datensatzes über das Open-Data-Portal bereitgestellt; die konkrete Quelle wird über die App-Konfiguration festgelegt.",
     "",
     "- **Open Data Portal:** [Open Data Musterstadt](https://open-data-musterstadt.ckan.de)",
-    "- **Datensatz:** [POIs Esslingen]({{{appinstanz.urlDaten}}})",
-    "- **Ressource/API-Endpunkt:** [CKAN package_show]({{{appinstanz.apiurls.1}}}) – liefert die Liste der CSV-Ressourcen, die anschließend als Roh-CSV geladen werden",
+    "- **Datensatz:** [POIs Esslingen](https://open-data-musterstadt.ckan.de/dataset/esslingen_pois)",
+    "- **Ressource/API-Endpunkt:** CKAN package_show – liefert die Liste der CSV-Ressourcen, die anschließend als Roh-CSV geladen werden",
     "",
     "Angezeigt werden die in den Quellen vorhandenen POIs; Verfügbarkeit und Stand hängen vom Pflegestand der Quellen ab.",
     "",
@@ -246,7 +246,7 @@
     "apiurls": {
       "label": "URLs zu Datenressourcen",
       "category": "datenherkunft",
-      "hilfe": "Diese App benötigt eine „Datensatz-API“ (liefert die Liste aller Dateien eines Datensatzes). Kopieren Sie im Portal den Link „API → package_show“ (…/api/3/action/package_show?id=…). Nicht den direkten Link einer einzelnen Datei. Beispiel: https://open-data-musterstadt.ckan.de/api/3/action/package_show?id=esslingen_pois. Nur dieser Typ funktioniert.",
+      "hilfe": "Diese App benötigt eine „Datensatz-API“ (liefert die Liste aller Dateien eines Datensatzes). Kopieren Sie im Portal den Link „API → package_show“ (…/api/3/action/package_show?id=…). Nicht den direkten Link einer einzelnen Datei. Beispiel: https://open-data-musterstadt.ckan.de/api/3/action/package_show?id=esslingen_pois. Gelesen werden CSV- und GeoJSON-Dateien des Datensatzes (Punkte). Nur dieser Typ funktioniert.",
       "typ": "array",
       "format": {
         "typ": "url",

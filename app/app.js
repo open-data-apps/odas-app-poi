@@ -417,17 +417,13 @@ async function initializeMap(configdata) {
       }
     }
 
-    const resources = data.result.resources.filter((resource) =>
-      String((resource && resource.format) || "")
-        .toLowerCase()
-        .includes("csv")
-    );
+    const resources = data.result.resources.filter(istPoiRessource);
 
     if (!resources.length) {
       const poiList = document.getElementById("poiList");
       if (poiList) {
         poiList.innerHTML =
-          '<li class="list-group-item"><div class="alert alert-info mb-0" role="alert">Keine CSV-Dateien im Datensatz gefunden.</div></li>';
+          '<li class="list-group-item"><div class="alert alert-info mb-0" role="alert">Keine CSV- oder GeoJSON-Dateien im Datensatz gefunden.</div></li>';
       }
       return;
     }
@@ -437,12 +433,15 @@ async function initializeMap(configdata) {
 
     let verworfenGesamt = 0;
     for (const resource of resources) {
-      const csvText = await fetchOdasResource(resource.url, configdata);
+      const istGeoJson = String(resource.format || "").toLowerCase().includes("geojson");
+      const inhalt = istGeoJson
+        ? await fetchOdasJson(resource.url, configdata)
+        : await fetchOdasResource(resource.url, configdata);
 
       // F-70: erneut nach dem Await pruefen (jede Schleifeniteration awaitet neu).
       if (mapDisposed || token !== mapLoadToken) return;
 
-      const { pois: parsedPOIs, verworfen } = parseCSV(csvText);
+      const { pois: parsedPOIs, verworfen } = istGeoJson ? parseGeoJsonPois(inhalt) : parseCSV(inhalt);
       verworfenGesamt += verworfen;
 
       parsedPOIs.forEach((poi) => {
@@ -500,7 +499,7 @@ async function initializeMap(configdata) {
 
     map.addLayer(markerClusterGroup); // Cluster zur Karte hinzufügen
     if (poiNames.size) {
-      map.fitBounds(markerClusterGroup.getBounds(), { maxZoom: 5 });
+      map.fitBounds(markerClusterGroup.getBounds(), { maxZoom: 15 });
     }
 
     setupEventListeners();
@@ -653,6 +652,41 @@ function parseCSV(csvText) {
       latitude,
       longitude,
       description: spalte(cols, iDesc, 3),
+    });
+  });
+  return { pois, verworfen };
+}
+
+// Ressourcen des Datensatzes, die POIs liefern können: CSV und GeoJSON.
+function istPoiRessource(resource) {
+  const format = String((resource && resource.format) || "").toLowerCase();
+  return format.includes("csv") || format.includes("geojson");
+}
+
+// GeoJSON-FeatureCollection → { pois, verworfen } (gleiche Form wie parseCSV).
+// Nur Punkte mit Namen; Koordinaten stehen in GeoJSON als [Länge, Breite].
+function parseGeoJsonPois(geojson) {
+  const features = (geojson && Array.isArray(geojson.features)) ? geojson.features : [];
+  const pois = [];
+  let verworfen = 0;
+  features.forEach((f) => {
+    const props = (f && f.properties) || {};
+    const geom = f && f.geometry;
+    const coords = geom && geom.type === "Point" && Array.isArray(geom.coordinates) ? geom.coordinates : [];
+    const longitude = Number(coords[0]);
+    const latitude = Number(coords[1]);
+    const name = String(props.name || props.bezeichnung || props.titel || "").trim();
+    if (!name || coords.length < 2 || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      verworfen++;
+      return;
+    }
+    const id = f.id ?? props.id;
+    pois.push({
+      id: id === undefined || id === null ? "" : String(id),
+      name,
+      latitude,
+      longitude,
+      description: String(props.description || props.beschreibung || props.info || ""),
     });
   });
   return { pois, verworfen };

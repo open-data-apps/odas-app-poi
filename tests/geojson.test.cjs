@@ -1,0 +1,47 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+// Funktionen aus app.js extrahieren (Klammerbilanz) und im vm ausführen.
+const src = fs.readFileSync(path.join(__dirname, "../app/app.js"), "utf8");
+function funktion(name) {
+  const start = src.indexOf(`function ${name}(`);
+  assert.ok(start >= 0, `${name} nicht in app.js gefunden`);
+  let depth = 0, end = src.indexOf(") {", start) + 2;
+  for (let i = end; i < src.length; i++) {
+    if (src[i] === "{") depth++;
+    if (src[i] === "}" && --depth === 0) { end = i + 1; break; }
+  }
+  return src.slice(start, end);
+}
+const ctx = vm.createContext({});
+vm.runInContext(["istPoiRessource", "parseGeoJsonPois"].map(funktion).join("\n"), ctx);
+// Objekte aus dem vm haben fremde Prototypen; für deepEqual in normale Objekte umwandeln.
+const plain = (x) => JSON.parse(JSON.stringify(x));
+
+const fc = { type: "FeatureCollection", features: [
+  { type: "Feature", properties: { name: "Stabsbrunnen", plz: "76275" }, geometry: { type: "Point", coordinates: [8.4077, 48.9407] } },
+  { type: "Feature", properties: { name: "Fläche" }, geometry: { type: "Polygon", coordinates: [[[8, 48], [8.1, 48], [8, 48.1], [8, 48]]] } },
+  { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [8.4, 48.9] } }] };
+
+test("GeoJSON-Punkte werden POIs (Länge/Breite richtig herum)", () => {
+  const r = ctx.parseGeoJsonPois(fc);
+  assert.equal(r.pois.length, 1);
+  assert.deepEqual(plain(r.pois[0]), { id: "", name: "Stabsbrunnen", latitude: 48.9407, longitude: 8.4077, description: "" });
+});
+
+test("Polygon und namenlos verworfen", () => {
+  assert.equal(ctx.parseGeoJsonPois(fc).verworfen, 2);
+});
+
+test("Leere oder kaputte Eingabe", () => {
+  assert.deepEqual(plain(ctx.parseGeoJsonPois(null)), { pois: [], verworfen: 0 });
+});
+
+test("Ressourcenfilter: CSV wie bisher, GeoJSON neu, PDF nicht", () => {
+  assert.equal(ctx.istPoiRessource({ format: "CSV" }), true);
+  assert.equal(ctx.istPoiRessource({ format: "GeoJSON" }), true);
+  assert.equal(ctx.istPoiRessource({ format: "PDF" }), false);
+});
