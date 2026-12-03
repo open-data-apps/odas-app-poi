@@ -1,7 +1,7 @@
 # Changelog
 
 ## 1.32.0 - 2026-12-03
-- FEAT: GeoJSON-Dateien des Datensatzes werden gelesen (Punkte mit Namen, z. B. opendata.readi.de). Flächen und namenlose Punkte werden gezählt und als Hinweis gemeldet. CSV-Dateien laufen unverändert.
+- FEAT: GeoJSON-Dateien des Datensatzes werden gelesen, wenn die CSV-Dateien keine POIs liefern (Punkte mit Namen, z. B. opendata.readi.de). Flächen und namenlose Punkte werden gezählt und als Hinweis gemeldet. CSV-Dateien laufen unverändert.
 - FIX: Die Karte zoomt nach dem Laden auf die Daten (höchstens Stufe 15) statt höchstens auf Stufe 5 (ganz Deutschland).
 - DOCS: Hilfetext der Datenquelle nennt CSV und GeoJSON; der Katalogtext enthält keine Instanz-Platzhalter mehr.
 

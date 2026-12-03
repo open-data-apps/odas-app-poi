@@ -417,7 +417,7 @@ async function initializeMap(configdata) {
       }
     }
 
-    const resources = data.result.resources.filter(istPoiRessource);
+    const resources = ordnePoiRessourcen(data.result.resources.filter(istPoiRessource));
 
     if (!resources.length) {
       const poiList = document.getElementById("poiList");
@@ -433,7 +433,8 @@ async function initializeMap(configdata) {
 
     let verworfenGesamt = 0;
     for (const resource of resources) {
-      const istGeoJson = String(resource.format || "").toLowerCase().includes("geojson");
+      if (!poiRessourceLaden(resource, poiNames.size)) continue;
+      const istGeoJson = istGeoJsonRessource(resource);
       const inhalt = istGeoJson
         ? await fetchOdasJson(resource.url, configdata)
         : await fetchOdasResource(resource.url, configdata);
@@ -661,6 +662,24 @@ function parseCSV(csvText) {
 function istPoiRessource(resource) {
   const format = String((resource && resource.format) || "").toLowerCase();
   return format.includes("csv") || format.includes("geojson");
+}
+
+function istGeoJsonRessource(resource) {
+  return String((resource && resource.format) || "").toLowerCase().includes("geojson");
+}
+
+// CSV-Ressourcen zuerst (in ihrer Reihenfolge), GeoJSON danach.
+function ordnePoiRessourcen(resources) {
+  return [
+    ...resources.filter((r) => !istGeoJsonRessource(r)),
+    ...resources.filter(istGeoJsonRessource),
+  ];
+}
+
+// GeoJSON nur als Rückfall: Liefern die CSV-Dateien schon POIs, bleibt es beim
+// bisherigen Verhalten (keine Dubletten, kein zusätzlicher Abruf).
+function poiRessourceLaden(resource, poiAnzahl) {
+  return !istGeoJsonRessource(resource) || poiAnzahl === 0;
 }
 
 // GeoJSON-FeatureCollection → { pois, verworfen } (gleiche Form wie parseCSV).

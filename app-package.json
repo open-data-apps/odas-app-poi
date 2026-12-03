@@ -246,7 +246,7 @@
     "apiurls": {
       "label": "URLs zu Datenressourcen",
       "category": "datenherkunft",
-      "hilfe": "Diese App benötigt eine „Datensatz-API“ (liefert die Liste aller Dateien eines Datensatzes). Kopieren Sie im Portal den Link „API → package_show“ (…/api/3/action/package_show?id=…). Nicht den direkten Link einer einzelnen Datei. Beispiel: https://open-data-musterstadt.ckan.de/api/3/action/package_show?id=esslingen_pois. Gelesen werden CSV- und GeoJSON-Dateien des Datensatzes (Punkte). Nur dieser Typ funktioniert.",
+      "hilfe": "Diese App benötigt eine „Datensatz-API“ (liefert die Liste aller Dateien eines Datensatzes). Kopieren Sie im Portal den Link „API → package_show“ (…/api/3/action/package_show?id=…). Nicht den direkten Link einer einzelnen Datei. Beispiel: https://open-data-musterstadt.ckan.de/api/3/action/package_show?id=esslingen_pois. Gelesen werden die CSV-Dateien des Datensatzes; liefern sie keine Punkte, die GeoJSON-Dateien (Punkte). Nur dieser Typ funktioniert.",
       "typ": "array",
       "format": {
         "typ": "url",

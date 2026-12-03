@@ -17,7 +17,7 @@ function funktion(name) {
   return src.slice(start, end);
 }
 const ctx = vm.createContext({});
-vm.runInContext(["istPoiRessource", "parseGeoJsonPois"].map(funktion).join("\n"), ctx);
+vm.runInContext(["istPoiRessource", "parseGeoJsonPois", "istGeoJsonRessource", "ordnePoiRessourcen", "poiRessourceLaden"].map(funktion).join("\n"), ctx);
 // Objekte aus dem vm haben fremde Prototypen; für deepEqual in normale Objekte umwandeln.
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
@@ -44,4 +44,15 @@ test("Ressourcenfilter: CSV wie bisher, GeoJSON neu, PDF nicht", () => {
   assert.equal(ctx.istPoiRessource({ format: "CSV" }), true);
   assert.equal(ctx.istPoiRessource({ format: "GeoJSON" }), true);
   assert.equal(ctx.istPoiRessource({ format: "PDF" }), false);
+});
+
+test("CSV zuerst, GeoJSON danach (Reihenfolge der CSV bleibt)", () => {
+  const r = ctx.ordnePoiRessourcen([{ id: "g", format: "GeoJSON" }, { id: "c1", format: "CSV" }, { id: "c2", format: "csv" }]);
+  assert.deepEqual(plain(r).map((x) => x.id), ["c1", "c2", "g"]);
+});
+
+test("GeoJSON nur als Rückfall, wenn CSV keine POIs geliefert hat (keine Dubletten)", () => {
+  assert.equal(ctx.poiRessourceLaden({ format: "CSV" }, 5), true);
+  assert.equal(ctx.poiRessourceLaden({ format: "GeoJSON" }, 5), false);
+  assert.equal(ctx.poiRessourceLaden({ format: "GeoJSON" }, 0), true);
 });
