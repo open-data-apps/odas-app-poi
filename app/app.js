@@ -423,7 +423,7 @@ async function initializeMap(configdata) {
       const poiList = document.getElementById("poiList");
       if (poiList) {
         poiList.innerHTML =
-          '<li class="list-group-item"><div class="alert alert-info mb-0" role="alert">Keine CSV- oder GeoJSON-Dateien im Datensatz gefunden.</div></li>';
+          '<li class="list-group-item"><div class="alert alert-info mb-0" role="alert">Keine CSV-Dateien im Datensatz gefunden (auch keine GeoJSON-Dateien).</div></li>';
       }
       return;
     }
