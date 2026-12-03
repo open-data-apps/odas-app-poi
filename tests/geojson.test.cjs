@@ -56,3 +56,9 @@ test("GeoJSON nur als Rückfall, wenn CSV keine POIs geliefert hat (keine Dublet
   assert.equal(ctx.poiRessourceLaden({ format: "GeoJSON" }, 5), false);
   assert.equal(ctx.poiRessourceLaden({ format: "GeoJSON" }, 0), true);
 });
+
+test("Projizierte Koordinaten (außerhalb Länge/Breite) werden verworfen", () => {
+  const r = ctx.parseGeoJsonPois({ type: "FeatureCollection", features: [
+    { type: "Feature", properties: { name: "UTM-Punkt" }, geometry: { type: "Point", coordinates: [456000, 5420000] } }] });
+  assert.deepEqual(plain(r), { pois: [], verworfen: 1 });
+});

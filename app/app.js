@@ -695,7 +695,10 @@ function parseGeoJsonPois(geojson) {
     const longitude = Number(coords[0]);
     const latitude = Number(coords[1]);
     const name = String(props.name || props.bezeichnung || props.titel || "").trim();
-    if (!name || coords.length < 2 || !Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    // Nur WGS84-Länge/Breite; projizierte Koordinaten (z. B. UTM) lägen neben der Karte.
+    const gueltig = Number.isFinite(latitude) && Number.isFinite(longitude) &&
+      Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
+    if (!name || coords.length < 2 || !gueltig) {
       verworfen++;
       return;
     }
