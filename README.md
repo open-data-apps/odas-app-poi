@@ -9,7 +9,7 @@ Die App ist eine "ODAP App V1".
 ## Funktionen
 
 - Interaktive Karte mit POI-Markern und Clustering
-- Liest die CSV-Dateien des Datensatzes; liefern sie keine POIs, die GeoJSON-Dateien (nur Punkte mit Namen aus `name`/`bezeichnung`/`titel`; Flächen und namenlose Punkte werden gezählt und als Hinweis gemeldet)
+- Liest die CSV-Dateien des Datensatzes; liefern sie keine POIs, die GeoJSON-Dateien (nur Punkte mit Namen aus `name`/`bezeichnung`/`titel`; Flächen und namenlose Punkte werden gezählt und als Hinweis gemeldet; Zeilen der zuvor gelesenen CSV-Dateien zählen dann nicht mit)
 - Karte zoomt nach dem Laden auf die Daten (höchstens Stufe 15)
 - Seitenleiste mit Suchfunktion
 - Datenfrische-Indikator (CKAN metadata_modified)

@@ -443,7 +443,7 @@ async function initializeMap(configdata) {
       if (mapDisposed || token !== mapLoadToken) return;
 
       const { pois: parsedPOIs, verworfen } = istGeoJson ? parseGeoJsonPois(inhalt) : parseCSV(inhalt);
-      verworfenGesamt += verworfen;
+      verworfenGesamt = verworfeneZeilen(verworfenGesamt, resource, verworfen);
 
       parsedPOIs.forEach((poi) => {
         // F-140: Namen sind keine Standortidentität. IDs sind nur innerhalb ihrer Quelle eindeutig.
@@ -680,6 +680,13 @@ function ordnePoiRessourcen(resources) {
 // bisherigen Verhalten (keine Dubletten, kein zusätzlicher Abruf).
 function poiRessourceLaden(resource, poiAnzahl) {
   return !istGeoJsonRessource(resource) || poiAnzahl === 0;
+}
+
+// Beim GeoJSON-Rückfall lieferten die zuvor gelesenen Dateien keine POIs; ihre
+// verworfenen Zeilen gehören nicht zu den angezeigten Daten (z. B. eine falsch
+// benannte CSV im Datensatz) und zählen nicht für den Hinweis.
+function verworfeneZeilen(bisher, resource, verworfen) {
+  return (istGeoJsonRessource(resource) ? 0 : bisher) + verworfen;
 }
 
 // GeoJSON-FeatureCollection → { pois, verworfen } (gleiche Form wie parseCSV).

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.32.1 - 2026-12-08
+- FIX: Weicht die App auf die GeoJSON-Dateien aus, zählt der Hinweis „… Einträge haben keine verwertbaren Koordinaten“ nur noch die verworfenen Punkte der GeoJSON-Datei. Bisher kamen die Zeilen der zuvor gelesenen CSV-Dateien dazu, obwohl diese nichts zur Karte beitragen, z. B. eine falsch benannte CSV-Datei im Datensatz „Schulen und Kitas“ von opendata.readi.de (55 Zeilen). Datensätze mit CSV-Dateien zählen unverändert.
+
 ## 1.32.0 - 2026-12-03
 - FEAT: GeoJSON-Dateien des Datensatzes werden gelesen, wenn die CSV-Dateien keine POIs liefern (Punkte mit Namen, z. B. opendata.readi.de). Flächen, namenlose Punkte und Punkte außerhalb gültiger Längen-/Breitengrade (z. B. projizierte Koordinaten) werden gezählt und als Hinweis gemeldet. CSV-Dateien laufen unverändert.
 - FIX: Die Karte zoomt nach dem Laden auf die Daten (höchstens Stufe 15) statt höchstens auf Stufe 5 (ganz Deutschland).

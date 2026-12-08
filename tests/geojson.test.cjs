@@ -17,7 +17,7 @@ function funktion(name) {
   return src.slice(start, end);
 }
 const ctx = vm.createContext({});
-vm.runInContext(["istPoiRessource", "parseGeoJsonPois", "istGeoJsonRessource", "ordnePoiRessourcen", "poiRessourceLaden"].map(funktion).join("\n"), ctx);
+vm.runInContext(["istPoiRessource", "parseGeoJsonPois", "istGeoJsonRessource", "ordnePoiRessourcen", "poiRessourceLaden", "verworfeneZeilen"].map(funktion).join("\n"), ctx);
 // Objekte aus dem vm haben fremde Prototypen; für deepEqual in normale Objekte umwandeln.
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
@@ -61,4 +61,20 @@ test("Projizierte Koordinaten (außerhalb Länge/Breite) werden verworfen", () =
   const r = ctx.parseGeoJsonPois({ type: "FeatureCollection", features: [
     { type: "Feature", properties: { name: "UTM-Punkt" }, geometry: { type: "Point", coordinates: [456000, 5420000] } }] });
   assert.deepEqual(plain(r), { pois: [], verworfen: 1 });
+});
+
+test("Rückfall auf GeoJSON: verworfene Zeilen der zuvor gelesenen CSV zählen nicht (falsch benannte CSV im Datensatz)", () => {
+  let n = ctx.verworfeneZeilen(0, { format: "CSV" }, 55);
+  n = ctx.verworfeneZeilen(n, { format: "GeoJSON" }, 0);
+  assert.equal(n, 0);
+});
+
+test("GeoJSON-Rückfall meldet nur seine eigenen verworfenen Punkte", () => {
+  assert.equal(ctx.verworfeneZeilen(55, { format: "GeoJSON" }, 2), 2);
+});
+
+test("Nur CSV: verworfene Zeilen aller CSV-Dateien zählen wie bisher zusammen", () => {
+  let n = ctx.verworfeneZeilen(0, { format: "CSV" }, 2);
+  n = ctx.verworfeneZeilen(n, { format: "csv" }, 3);
+  assert.equal(n, 5);
 });
